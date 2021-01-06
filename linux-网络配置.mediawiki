@@ -7,7 +7,7 @@
 与以太网不同，802.11中的大多数流量都是使用ACK和NACK可靠地发送的，因此无线电干扰不会造成难以承受的高丢包率。
 但是，多播数据包仅发送一次且未被确认，因此丢失率更高。有多种方法可以解决此问题，例如选择将多播数据重复单播到每个客户端，或从每个客户端请求ACK。
 某些方法仅需要在接入点上进行修改，并且在某些企业级设备中受支持，而其他改进则需要对客户端进行修改，因此尚未得到广泛采用。
-
+ 1
 ath10k bug修复
 https://forum.openwrt.org/t/ath10k-firmware-qca988x-mesh-issue/27659 
 download https://source.codeaurora.org/quic/qsdk/oss/firmware/ath10k-firmware/ board.bin and firmware-5.bin_10.2.4-1.0-00025
