@@ -1,0 +1,18 @@
+# linux 网络配置
+802.11无线网络使用与有线以太网相同的MAC地址范围来映射IP多播地址。
+但是，802.11无线网络根据传递流量指示消息（DTIM）的配置以及信标间隔设置来不同地处理多播流量。
+如果基本服务集中的所有站都没有处于省电模式，则组播数据包到达时会立即发送。
+如果有一个或多个站点处于节电模式，则接入点仅在每个DTIM间隔之后传送多播流量，并以基本速率集中支持的速率之一进行传输。
+在大多数无线访问点中，此时间间隔的默认配置为102.4 ms [ 需要引文]（信标间隔= 100ms，DTIM = 1）或204.8 ms（信标间隔= 100ms，DTIM = 2），
+传输速率是1 Mbit/s或6 Mbit/s，具体取决于工作频带和保护模式。可以调整DTIM和信标间隔设置，以提高无线网络中的多播性能。
+与以太网不同，802.11中的大多数流量都是使用ACK和NACK可靠地发送的，因此无线电干扰不会造成难以承受的高丢包率。
+但是，多播数据包仅发送一次且未被确认，因此丢失率更高。有多种方法可以解决此问题，例如选择将多播数据重复单播到每个客户端，或从每个客户端请求ACK。
+某些方法仅需要在接入点上进行修改，并且在某些企业级设备中受支持，而其他改进则需要对客户端进行修改，因此尚未得到广泛采用。
+ath10k bug修复 
+https://forum.openwrt.org/t/ath10k-firmware-qca988x-mesh-issue/27659 
+download https://source.codeaurora.org/quic/qsdk/oss/firmware/ath10k-firmware/ board.bin and firmware-5.bin_10.2.4-1.0-00025
+cp board.bin /lib/firmware/ath10k/QCA988X/hw2.0/board.bin
+cp firmware-5.bin_10.2.4-1.0-00025 /lib/firmware/ath10k/QCA988X/hw2.0/ct-firmware-5.bin
+vi /etc/modules.d/ath10k-ct:
+	ath10k_core rawmode=1
+	ath10k_pci
