@@ -7,8 +7,8 @@
 与以太网不同，802.11中的大多数流量都是使用ACK和NACK可靠地发送的，因此无线电干扰不会造成难以承受的高丢包率。
 但是，多播数据包仅发送一次且未被确认，因此丢失率更高。有多种方法可以解决此问题，例如选择将多播数据重复单播到每个客户端，或从每个客户端请求ACK。
 某些方法仅需要在接入点上进行修改，并且在某些企业级设备中受支持，而其他改进则需要对客户端进行修改，因此尚未得到广泛采用。
- 1
-ath10k bug修复
+
+ath10k bug修复 
 https://forum.openwrt.org/t/ath10k-firmware-qca988x-mesh-issue/27659 
 download https://source.codeaurora.org/quic/qsdk/oss/firmware/ath10k-firmware/ board.bin and firmware-5.bin_10.2.4-1.0-00025
 cp board.bin /lib/firmware/ath10k/QCA988X/hw2.0/board.bin
@@ -25,7 +25,7 @@ mgt  : assoc-req, assoc-resp, reassoc-req, reassoc-resp, probe-req, probe-resp, 
 ctl  : ps-poll, rts, cts, ack, cf-end and cf-end-ack.
 data : data, data-cf-ack, data-cf-poll, data-cf-ack-poll, null, cf-ack, cf-poll, cf-ack-poll, qos-data, qos-data-cf-ack, qos-data-cf-poll, qos-data-cf-ack-poll, qos, qos-cf-poll and qos-cf-ack-poll.
 
-
+linux 网络配置
 cat /etc/config/network
 cat /etc/config/wireless
 service network restart
@@ -40,6 +40,7 @@ config wifi-iface 'wifinet0'
         option device 'radio1'
         option mode 'monitor'
         option ssid 'sta'
+		
 2.键入命令以设置wifi
 iw list
 iw reg set JP
@@ -62,43 +63,43 @@ config wifi-device 'radio1'
         option channel 'auto'
 
 wifi-device 配置：
-名称		类型						必须		默认值					描述
-type		string						yes			autodetected			brcm-2.4、mac80211、b43、ath5k、ath9k、ath10k															
-phy		integer						no			autodetected			关联的phy																			
-macaddr	MAC address 					yes			autodetected			物理地址设置														
-disabled	boolean	    				no			autodetected			设置1禁止无线适配器																
-channel		integer or "auto"				yes			auto				设置传输通道										
-hwmode	string						no			driver default			auto、11b、11bg、11g、11gdt、11gst、11a、11adt、11ast、11fh、11lrs、11ng、11na									
-htmode		string						no			driver default			在11ng和11na模式下指定通道宽度，HT20、HT40-、HT40+ 									
-ht_capab	string						no			driver default			指定无线电的可用功能										
-txpower	integer						no			driver default			发射功率单位dBm									
-diversity	boolean					no			1				启用或禁用驱动程序的自动天线选择						
-rxantenna	integer						no			driver default			指定要接收的天线，可能是1或者2											
-txantenna	integer						no			driver default			指定要发射的天线，值等于rxantenna											
-antenna	string						no			driver default			选择天线，可能的值vertical用于内部垂直极化，horizontal用于内部水平极化或external使用外部天线连接器											
-macfilter	string						no			disable				指定mac过滤器策略，disable以禁用过滤器，allow将其视为白名单或deny将其视为黑名单									
-maclist		list of MAC addresses				no			none				放入mac过滤器的MAC地址列表。													
-country		varies						no			driver default			指定国家/地区代码，影响可用的频道和传输功率。											
-distance	integer						no			driver default			ap和最远的客户端之间的距离，以米为单位。											
+	名称		类型						必须		默认值					描述
+	type		string						yes			autodetected			brcm-2.4、mac80211、b43、ath5k、ath9k、ath10k															
+	phy			integer						no			autodetected			关联的phy																			
+	macaddr	MAC address 					yes			autodetected			物理地址设置														
+	disabled	boolean	    				no			autodetected			设置1禁止无线适配器																
+	channel		integer or "auto"			yes			auto				设置传输通道										
+	hwmode		string						no			driver default			auto、11b、11bg、11g、11gdt、11gst、11a、11adt、11ast、11fh、11lrs、11ng、11na									
+	htmode		string						no			driver default			在11ng和11na模式下指定通道宽度，HT20、HT40-、HT40+ 									
+	ht_capab	string						no			driver default			指定无线电的可用功能										
+	txpower		integer						no			driver default			发射功率单位dBm									
+	diversity	boolean						no			1				启用或禁用驱动程序的自动天线选择						
+	rxantenna	integer						no			driver default			指定要接收的天线，可能是1或者2											
+	txantenna	integer						no			driver default			指定要发射的天线，值等于rxantenna											
+	antenna		string						no			driver default			选择天线，可能的值vertical用于内部垂直极化，horizontal用于内部水平极化或external使用外部天线连接器											
+	macfilter	string						no			disable				指定mac过滤器策略，disable以禁用过滤器，allow将其视为白名单或deny将其视为黑名单									
+	maclist		list of MAC addresses				no			none				放入mac过滤器的MAC地址列表。													
+	country		varies						no			driver default			指定国家/地区代码，影响可用的频道和传输功率。											
+	distance	integer						no			driver default			ap和最远的客户端之间的距离，以米为单位。											
 																							
 																							
 wifi-iface 配置：
-名称		类型						必须		默认值					描述																							
-device		string						yes			(first device id)			指定使用的无线适配器，必须参考定义的wifi-device部分之一																	
-mode		string						yes			ap				选择无线网络的操作模式，ap接入点，sta托管（客户端）模式，adhocAd-Hoc，wds静态WDS和monitor监控器模式										
-ssid		string						yes			OpenWrt			无线网络的广播SSID																		
-bssid		BSSID address					no			(driver default)			覆盖网络的BSSID，仅适用于adhoc或sta模式。在wds模式下，指定用于创建WDS的另一个AP的BSSID 。												
-hidden		boolean					no			0				如果设置为，则关闭SSID广播 1																	
-isolate		boolean					no			0				将无线客户端彼此隔离，仅适用于ap模式。																	
-doth		boolean					no			0				启用802.11h支持。																	
-wmm		boolean					no			0				启用WMM（802.11e）支持。																	
-network	string						yes			lan				指定将无线连接到的网络接口																	
-encryption	string						no			none				用于none开放网络，wepWEP，pskWPA-PSK和psk2WPA2-PSK的无线加密。																
-key		number or string				no			(none)				指定用于WPA PSK模式的机密密码短语或用于WEP模式的密钥索引																	
-key1		string						no			(none)				WEP密钥＃1																		
-key2		string						no			(none)				WEP密钥＃2																		
-key3		string						no			(none)				WEP密钥＃3																		
-key4		string						no			(none)				WEP密钥＃4																		
-ieee80211w	integer						no			0				用MFP（802.11w）支持（0 =禁用，1 =可选，2 =必需）。																	
-ieee80211w_max_timeout	integer				no			(hostapd default)		指定802.11w关联SA查询最大超时时间。																				
-ieee80211w_retry_timeout	integer				no			(hostapd default)		指定802.11w关联SA查询重试超时。	
+	名称		类型						必须		默认值					描述																							
+	device		string						yes			(first device id)			指定使用的无线适配器，必须参考定义的wifi-device部分之一																	
+	mode		string						yes			ap				选择无线网络的操作模式，ap接入点，sta托管（客户端）模式，adhocAd-Hoc，wds静态WDS和monitor监控器模式										
+	ssid		string						yes			OpenWrt			无线网络的广播SSID																		
+	bssid		BSSID address				no			(driver default)			覆盖网络的BSSID，仅适用于adhoc或sta模式。在wds模式下，指定用于创建WDS的另一个AP的BSSID 。												
+	hidden		boolean						no			0				如果设置为，则关闭SSID广播 1																	
+	isolate		boolean						no			0				将无线客户端彼此隔离，仅适用于ap模式。																	
+	doth		boolean						no			0				启用802.11h支持。																	
+	wmm			boolean						no			0				启用WMM（802.11e）支持。																	
+	network		string						yes			lan				指定将无线连接到的网络接口																	
+	encryption	string						no			none				用于none开放网络，wepWEP，pskWPA-PSK和psk2WPA2-PSK的无线加密。																
+	key			number or string			no			(none)				指定用于WPA PSK模式的机密密码短语或用于WEP模式的密钥索引																	
+	key1		string						no			(none)				WEP密钥＃1																		
+	key2		string						no			(none)				WEP密钥＃2																		
+	key3		string						no			(none)				WEP密钥＃3																		
+	key4		string						no			(none)				WEP密钥＃4																		
+	ieee80211w	integer						no			0				用MFP（802.11w）支持（0 =禁用，1 =可选，2 =必需）。																	
+	ieee80211w_max_timeout	integer			no			(hostapd default)		指定802.11w关联SA查询最大超时时间。																				
+	ieee80211w_retry_timeout	integer		no			(hostapd default)		指定802.11w关联SA查询重试超时。					
