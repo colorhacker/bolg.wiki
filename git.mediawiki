@@ -1,0 +1,14 @@
+	
+差异文件生成方式：
+	diff -u	旧版	新版	> 差异文档
+	diff -u	old.txt new.txt > diff.patch
+	: -u 参数表示统一格式
+	
+把旧版文件patch到最新文件（目标文件是old.txt）：
+	patch -p0 < diff.patch
+	: -p0 表示当前目录开始
+	: -p1 表示跳过当前目录下一目录开始
+	
+把patch新文件还原到旧版文件（目标文件是old.txt）：
+	patch -RE < diff.patch
+	
