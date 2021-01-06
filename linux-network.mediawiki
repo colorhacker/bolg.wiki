@@ -9,58 +9,58 @@
 某些方法仅需要在接入点上进行修改，并且在某些企业级设备中受支持，而其他改进则需要对客户端进行修改，因此尚未得到广泛采用。
 
 ath10k bug修复 
-https://forum.openwrt.org/t/ath10k-firmware-qca988x-mesh-issue/27659 
-download https://source.codeaurora.org/quic/qsdk/oss/firmware/ath10k-firmware/ board.bin and firmware-5.bin_10.2.4-1.0-00025
-cp board.bin /lib/firmware/ath10k/QCA988X/hw2.0/board.bin
-cp firmware-5.bin_10.2.4-1.0-00025 /lib/firmware/ath10k/QCA988X/hw2.0/ct-firmware-5.bin
-vi /etc/modules.d/ath10k-ct:
-	ath10k_core rawmode=1
-	ath10k_pci
+	https://forum.openwrt.org/t/ath10k-firmware-qca988x-mesh-issue/27659 
+	download https://source.codeaurora.org/quic/qsdk/oss/firmware/ath10k-firmware/ board.bin and firmware-5.bin_10.2.4-1.0-00025
+	cp board.bin /lib/firmware/ath10k/QCA988X/hw2.0/board.bin
+	cp firmware-5.bin_10.2.4-1.0-00025 /lib/firmware/ath10k/QCA988X/hw2.0/ct-firmware-5.bin
+	vi /etc/modules.d/ath10k-ct:
+		ath10k_core rawmode=1
+		ath10k_pci
 
 /etc/init.d/firewall disable
 libpcap wlan过滤命令: 不支持地址解析
-type : mgt ctl data
-subtype:
-mgt  : assoc-req, assoc-resp, reassoc-req, reassoc-resp, probe-req, probe-resp, beacon, atim, disassoc, auth and deauth.
-ctl  : ps-poll, rts, cts, ack, cf-end and cf-end-ack.
-data : data, data-cf-ack, data-cf-poll, data-cf-ack-poll, null, cf-ack, cf-poll, cf-ack-poll, qos-data, qos-data-cf-ack, qos-data-cf-poll, qos-data-cf-ack-poll, qos, qos-cf-poll and qos-cf-ack-poll.
+	type : mgt ctl data
+	subtype:
+	mgt  : assoc-req, assoc-resp, reassoc-req, reassoc-resp, probe-req, probe-resp, beacon, atim, disassoc, auth and deauth.
+	ctl  : ps-poll, rts, cts, ack, cf-end and cf-end-ack.
+	data : data, data-cf-ack, data-cf-poll, data-cf-ack-poll, null, cf-ack, cf-poll, cf-ack-poll, qos-data, qos-data-cf-ack, qos-data-cf-poll, qos-data-cf-ack-poll, qos, qos-cf-poll and qos-cf-ack-poll.
 
 linux 网络配置
-cat /etc/config/network
-cat /etc/config/wireless
-service network restart
-1.修改编辑 vi /etc/config/wireless
-config wifi-device 'radio1'
-        option type 'mac80211'
-        option hwmode '11g'
-        option path 'platform/ar934x_wmac'
-        option channel '13'
-        option country 'JP'
-config wifi-iface 'wifinet0'
-        option device 'radio1'
-        option mode 'monitor'
-        option ssid 'sta'
+	cat /etc/config/network
+	cat /etc/config/wireless
+	service network restart
+	1.修改编辑 vi /etc/config/wireless
+	config wifi-device 'radio1'
+			option type 'mac80211'
+			option hwmode '11g'
+			option path 'platform/ar934x_wmac'
+			option channel '13'
+			option country 'JP'
+	config wifi-iface 'wifinet0'
+			option device 'radio1'
+			option mode 'monitor'
+			option ssid 'sta'
 		
 2.键入命令以设置wifi
-iw list
-iw reg set JP
-iw dev wlan0 scan
-iw wlan0 connet xxx keys d:0:password
-iw "wlan0" del
-iw phy0 interface add "wlan0" type monitor
-ifconfig wlan0 up
-iw phy0 set freq 2472 HT40- && iw wlan0 set freq 2472 HT40-
-iw phy0 set freq 2484 NOHT && iw wlan0 set freq 2484 NOHT
-iw phy0 set txpower fixed 10 && iw wlan0 set txpower fixed 10
-iw phy0 info
-iw wlan0 info
-iw phy phy0 channels
+	iw list
+	iw reg set JP
+	iw dev wlan0 scan
+	iw wlan0 connet xxx keys d:0:password
+	iw "wlan0" del
+	iw phy0 interface add "wlan0" type monitor
+	ifconfig wlan0 up
+	iw phy0 set freq 2472 HT40- && iw wlan0 set freq 2472 HT40-
+	iw phy0 set freq 2484 NOHT && iw wlan0 set freq 2484 NOHT
+	iw phy0 set txpower fixed 10 && iw wlan0 set txpower fixed 10
+	iw phy0 info
+	iw wlan0 info
+	iw phy phy0 channels
 
-config wifi-device 'radio1'
-        option type 'mac80211'
-        option path 'platform/ar934x_wmac'
-        option hwmode '11g'
-        option channel 'auto'
+	config wifi-device 'radio1'
+			option type 'mac80211'
+			option path 'platform/ar934x_wmac'
+			option hwmode '11g'
+			option channel 'auto'
 
 wifi-device 配置：
 	名称		类型						必须		默认值					描述

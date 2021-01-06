@@ -1,0 +1,308 @@
+参考资料
+http://wiki.banana-pi.org/Banana_Pi_BPI-R64#Resources
+http://fw-web.de/dokuwiki/doku.php?id=en:bpi-r64:start
+https://ntsd.me/install-openwrt-on-banana-pi-r64/
+http://forum.banana-pi.org/
+http://forum.banana-pi.org/c/Banana-Pi-BPI-R2
+http://forum.banana-pi.org/t/bpi-r64-current-u-boot-support/10077/55
+https://github.com/ARM-software/arm-trusted-firmware
+
+emmc 物理分区
+	Name		U-Boot name		Size				Comment
+	boot0		mmc dev 0 1		4MBytes			U-Boot is installed on this partition
+	boot1		mmc dev 0 2		4MBytes			Not used
+	rpmb		mmc dev 0 3		512KBytes			Not used
+	User Data	mmc dev 0 0		remaining space (~3,7GBytes)	Kernel, device tree and rootfs
+	
+MTK7622启动流程	
+		
+	1.上电后启动ROM中的代码
+		• 从reset vector开始启动
+		• 初始化stack空间
+		• 找到并初始化启动设备（sd/nand/emmc）
+		• 加载preloader到SRAM中，并跳转到preloader中执行代码
+	2.preloader执行
+		• 创建c运行环境
+		• 必要的硬件初始化
+		• 加载ATF（安全相关）
+		• 加载并跳转到lk执行
+	3. lk执行
+		• 获取preloader中传递的参数
+		• 使能mmu
+		• 初始化必要的硬件设备
+		• 设置启动模式
+		• 加载并跳转到kernel执行
+	4.kernel执行
+		• 函数执行入口stext
+		• start kernel
+		• boot param
+		• kthread
+		• kernel_init
+		• init.rc
+		
+
+BOOTROM->preloader->lk(uboot)->linux->fs
+image固件 : 0x10 - 0x13 指向 brlyt位置
+brlyt固件:0x10 - 0x13 指向preloader位置
+
+emmc引导方式：emmc boot0启动preloader，跳转至mmcblk0处重新启动preloader
+32bits uboot need 32bits atf
+64bits uboot need 64bits atf
+
+MT7622固件结构(1.75Mbyte)
+	名称	  开始位置   结束位置   占用空间   实际大小
+	header   0x00000    0x0007ff	 2kbyte	     2kbyte
+	preload  0x00800    0x07ffff         510kbyte  140kbyte
+	atf           0x80000    0x0bffff        256kbyte   62kbyte
+	uboot     0xc0000    0x140000    1024kbyte  516kbyte
+	
+MT7622固件导出方式：[bs:块大小单位字节，skip:跳过if N块进行读取，seek:跳过of N块进行写入]
+	dd if=emmc.bin of=header_0k.bin bs=1k skip=0 count=2 seek=0
+	dd if=emmc.bin of=preload_2k.bin bs=1k skip=2 count=510 seek=0
+	dd if=emmc.bin of=atf_512k.bin bs=1k skip=512 count=256 seek=0
+	dd if=emmc.bin of=uboot_768k.bin bs=1k skip=768 count=1024 seek=0
+	
+MT7622固件组合方式
+	dd if=header_0k.bin of=start_images.bin bs=1k skip=0 count=2 seek=0
+	dd if=preload_2k.bin of=start_images.bin bs=1k skip=0 count=510 seek=2
+	dd if=atf_512k.bin of=start_images.bin bs=1k skip=0 count=256 seek=512
+	dd if=uboot_768k.bin of=start_images.bin bs=1k skip=0 count=1024 seek=768
+	
+MT7622 EMMC boot0预加载写入方式
+	echo 0 > /sys/block/mmcblk0boot0/force_ro
+	dd if=/dev/zero of=/dev/mmcblk0boot0 bs=1k
+	dd if=header_0k.bin of=/dev/mmcblk0boot0 bs=1k skip=0 count=2 seek=0
+	dd if=preload_2k.bin of=/dev/mmcblk0boot0 bs=1k skip=0 count=510 seek=2
+	
+MT7622 EMMC分区
+	cat /proc/devices |grep mmc
+	cat /proc/partitions |grep 179
+	ls -al /dev/block/179*
+	fdisk -l
+	fdisk -l /dev/mmcblk0 | grep Disk | awk '{print $5}'
+	parted -s /dev/mmcblk0 rm 1[1-N] #删除分区
+	parted -s /dev/mmcblk0 mklabel gpt[msdos] #切换分区表
+	parted -s /dev/mmcblk0 mkpart primary fat32 2M 256M
+	mkfs.vfat -F 32 -n "boot" /dev/mmcblk0p1
+	parted -s /dev/mmcblk0 mkpart primary ext4 256M -- -1s
+	mkfs.ext4 -L "rootfs" /dev/mmcblk0p2
+	
+MTK7622 atf 编译
+	git clone https://github.com/ARM-software/arm-trusted-firmware
+	
+	export CROSS_COMPILE=aarch64-linux-gnu-
+	make distclean
+	make PLAT=mt7622 BL33=u-boot.bin BOOT_DEVICE=emmc all fip 
+	make PLAT=mt7622 BL33=u-boot.bin BOOT_DEVICE=sdmmc all fip 
+
+MTK7622 UBOOT 编译
+	git clone https://github.com/u-boot/u-boot
+	apt-get install gcc-aarch64-linux-gnu gcc make bison libc6-dev flex libncurses-dev libssl-dev bc
+	export ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-
+	make mt7622_rfb_defconfig
+	make menuconfig :
+		Default fdt file  ---> mt7622-bananapi-bpi-r64
+		Device Tree Control  ---> Default Device Tree for DT control ["mt7622-bananapi-bpi-r64"]
+		Enable a default value for bootcmd ---> bootcmd value 不需要设置["run loadfiles; run mmcargs; booti 0x44000000 - 0x47000000; "]
+		Command line interface  ---> Filesystem commands  ---> ext4 command support
+		Partition Types  ---> Enable EFI GPT partition table
+		Environment  ---> Create default environment from file ---> Path to default environment file ["uEnv.txt"]
+	make -j8 CROSS_COMPILE=aarch64-linux-gnu-
+	设备树查看 /sys/firmware/devicetree/base/sound
+	查看设备 /sys/devices/platform
+
+UBOOT环境参数说明
+	"bootcmd=", 用来启动内核的命令
+	"bootdelay=",uboot启动的倒计时,默认值为5S,只有设置了bootcmd,该倒计时才有用
+	"baudrate=",波特率,默认为115200
+	"ethaddr=",网卡的MAC地址(也叫物理地址)
+	"ipaddr=",ip地址
+	"serverip=",使用tftp时的服务器地址
+	"netmask=",掩码, 默认值为255.255.255.0
+	"mtdparts=",mtd分区表
+	
+uboot启动命令
+	ext4ls mmc 0:1 /
+	ext4load mmc 0:1 0x43000000 uEnv.txt
+	ext4load mmc 0:1 0x44000000 Image
+	ext4load mmc 0:1 0x47000000 mt7622.dtb
+	ext4load 0x44000000 - 0x47000000 <Image Adr> <rootfs adr> <dtb adr>
+	
+MT7622 linux-5.4 移植
+	download https://www.kernel.org/
+	https://github.com/frank-w/BPI-R2-4.14/tree/5.4-main
+	git clone git://git.kernel.org/pub/scm/linux/kernel/git/stable/linux-stable.git
+	export ARCH=arm64
+	export CROSS_COMPILE=aarch64-linux-gnu-
+	export INSTALL_MOD_PATH="./root"
+	make ARCH=arm64 help | grep defconfig
+	make ARCH=arm64 mt7622_evb_bpi_defconfig
+	make -j8
+	make modules #编译模块
+	make modules_install install #指定安装模块
+	
+	patch 修复 emmc
+	patch 修复 lan http://www.fw-web.de/dokuwiki/lib/exe/fetch.php?media=en:bpi-r2:network:0001-net-dsa-enable-vlan-without-bridge-on-dsa-user-port.patch
+	
+MT7622 busybox 移植 待测试
+	make defconfig
+	make menuconfig  >>设置交叉编译选项 >>设置静态编译
+	make 
+	make install
+	cp -r examples/bootfloppy/etc/ _install/
+	
+MT7622 archlinux文件系统
+	https://uk.images.linuxcontainers.org/images/archlinux/current/arm64/default/
+MT7622 debian文件系统定制
+	apt-get install debian-archive-keyring binfmt-support debootstrap
+	debootstrap --arch=arm64 --foreign --no-check-gpg buster rootfs http://ftp.cn.debian.org/debian/
+	echo "proc ./rootfs/proc proc defaults 0 0" >> /etc/fstab
+	mount proc ./rootfs/proc -t proc
+	echo "sysfs ./rootfs/sys sysfs defaults 0 0" >> /etc/fstab
+	mount sysfs ./rootfs/sys -t sysfs
+	cp /etc/hosts ./rootfs/etc/hosts
+	cp /proc/mounts ./rootfs/etc/mtab
+	chroot ./rootfs /bin/bash
+	debootstrap/debootstrap --second-stage
+	
+	echo "MT7622" > /etc/hostname
+	#echo "127.0.0.1 MT7622" >> /etc/hosts
+		
+	vi /etc/apt/sources.list
+	passwd 
+		root
+	package
+		apt install net-tools bridge-utils openssh-server vim ifupdown wget udev alsa-utils wireless-tools iw ethtool parted hostapd udhcpd dnsmasq
+		apt install ffmpeg bluez blueman 
+		apt install nodejs npm python
+	config
+		/etc/ssh/sshd_config -- set ["PermitRootLogin yes"]
+	apt-get clean
+	umount ./rootfs/proc
+	umount ./rootfs/sys
+	
+	cd ./root
+	find ./ -type f -exec md5sum {} \; > ./md5sum.txt
+	
+	tar -cvf rootfs.tar -C ./rootfs/ . 
+	tar -zcvf rootfs.gz -C ./rootfs/ .
+	tar -jcvf rootfs.bz2 -C ./rootfs/ .
+	
+	split -b 50M -d rootfs.tar rootfs.tar.
+	cat rootfs.tar.* > rootfs.tar
+	
+系统配置
+	ifconfig lan0 192.168.1.3 netmask 255.255.255.0 broadcast 192.168.1.255
+	ip addr add 192.168.1.3/24 broadcast 192.168.1.255 dev lan0
+	systemctl restart networking
+
+创建文件镜像
+	dd if=/dev/zero of=fs.bin bs=1M count=64
+	losetup /dev/loop0 fs.bin
+	mount /dev/loop0 /tmp
+	losetup -d /dev/loop0
+	
+	
+qume仿真
+	https://www.qemu.org/
+	https://chasinglulu.github.io/2019/07/27/%E5%88%A9%E7%94%A8Qemu-4-0%E8%99%9A%E6%8B%9FARM64%E5%AE%9E%E9%AA%8C%E5%B9%B3%E5%8F%B0/
+	apt-get install qemu qemu-user-static qemu-system-aarch64
+	qemu-system-arm --machine help
+	
+	qemu-system-aarch64 -smp 2 -M virt -m 1G -cpu cortex-a53 -kernel Image-dtb mt7622.dtb  -initrd 'console=ttyS0,115200n1 earlyprintk root=/dev/mmcblk0p7 rootfstype=ext4 rw rootwait' 
+
+驱动安装
+	depmod -a #解析驱动模块
+	modeprobe xxx
+
+ALSA声卡
+	https://www.alsa-project.org/main/index.php/Asoundrc
+	https://www.kernel.org/doc/html/v4.14/sound/soc/dpcm.html
+	cat /proc/asound/cards
+	cat /proc/asound/devices
+	aplay -lL 
+	aplay /usr/share/sounds/alsa/*
+	pulseaudio --log-level=2
+	speaker-test -t wav
+	
+	amixer -c 0  controls
+	amixer -c 0  contents
+	aplay -M -D plughw:0,0 /usr/share/sounds/alsa/Rear_Left.wav
+
+WIFI
+	https://wiki.gentoo.org/wiki/Hostapd
+	iw dev
+	iw list
+	ip a
+	ip addr show wlan0
+	iw phy | grep Antennas
+	iw dev wlan0 station dump
+	iw wlan0 scan
+	ifup wlan0
+	ps ax | grep hostapd
+	service hostapd restart
+	service networking restart
+	ping -I wlan0 192.168.1.58
+	添加wlan0配置：
+	/etc/network/interfaces
+		auto br0
+		allow-hotplug br0
+		iface br0 inet static
+			bridge_ports lan0 wlan0
+			address 192.168.1.3
+			netmask 255.255.255.0
+			network 192.168.1.0
+			gateway 192.168.1.1
+			#pre-up ip link set $IFACE up
+			#post-down ip link set $IFACE down
+			#pre-up route add -net 192.168.1.0 netmask 255.255.255.0 gw 192.168.1.1
+	
+				
+	添加修改：
+	/etc/hostapd/hostapd.conf
+		# the interface used by the AP
+		interface=wlan0
+		# "g" simply means 2.4GHz band , "a" simply means 5GHz
+		hw_mode=g
+		# the channel to use
+		channel=6
+		# limit the frequencies used to those allowed in the country
+		#ieee80211d=1
+		# the country code
+		country_code=JP
+		# 802.11n support
+		ieee80211n=1
+		# 802.11ac support
+		#ieee80211ac=1 
+		# QoS support, also required for full speed on 802.11n/ac/ax
+		#wmm_enabled=1
+		# the name of the AP
+		ssid=mt7622
+		# 1=wpa, 2=wep, 3=both
+		#auth_algs=1
+		# WPA2 only
+		#wpa=2
+		#wpa_key_mgmt=WPA-PSK
+		#rsn_pairwise=CCMP
+		#wpa_passphrase=password
+		
+	添加修改:
+	/etc/dnsmasq.conf
+		interface=lo,wlan0
+		no-dhcp-interface=lo
+		dhcp-range=192.168.2.20,192.168.2.254,255.255.255.0,12h
+	添加修改:
+	/etc/sysctl.conf
+		net.ipv4.ip_forward=1
+		
+	执行 hostapd -B /etc/hostapd/hostapd.conf 即可启动
+	或者 修改 /etc/default/hostapd 里面 DAEMON_CONF 配置启动文件
+	
+Bluetooth
+	
+	vi /etc/systemd/system/bluetooth.target.wants/bluetooth.service
+		ExecStart=/usr/lib/bluetooth/bluetoothd
+		ExecStart=/usr/lib/bluetooth/bluetoothd --noplugin=sap
+	systemctl daemon-reload
+	service bluetooth restart
+	service bluetooth status
