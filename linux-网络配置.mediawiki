@@ -1,4 +1,3 @@
-# linux 网络配置
 802.11无线网络使用与有线以太网相同的MAC地址范围来映射IP多播地址。
 但是，802.11无线网络根据传递流量指示消息（DTIM）的配置以及信标间隔设置来不同地处理多播流量。
 如果基本服务集中的所有站都没有处于省电模式，则组播数据包到达时会立即发送。
@@ -8,7 +7,8 @@
 与以太网不同，802.11中的大多数流量都是使用ACK和NACK可靠地发送的，因此无线电干扰不会造成难以承受的高丢包率。
 但是，多播数据包仅发送一次且未被确认，因此丢失率更高。有多种方法可以解决此问题，例如选择将多播数据重复单播到每个客户端，或从每个客户端请求ACK。
 某些方法仅需要在接入点上进行修改，并且在某些企业级设备中受支持，而其他改进则需要对客户端进行修改，因此尚未得到广泛采用。
-ath10k bug修复 
+
+ath10k bug修复
 https://forum.openwrt.org/t/ath10k-firmware-qca988x-mesh-issue/27659 
 download https://source.codeaurora.org/quic/qsdk/oss/firmware/ath10k-firmware/ board.bin and firmware-5.bin_10.2.4-1.0-00025
 cp board.bin /lib/firmware/ath10k/QCA988X/hw2.0/board.bin
@@ -24,6 +24,7 @@ subtype:
 mgt  : assoc-req, assoc-resp, reassoc-req, reassoc-resp, probe-req, probe-resp, beacon, atim, disassoc, auth and deauth.
 ctl  : ps-poll, rts, cts, ack, cf-end and cf-end-ack.
 data : data, data-cf-ack, data-cf-poll, data-cf-ack-poll, null, cf-ack, cf-poll, cf-ack-poll, qos-data, qos-data-cf-ack, qos-data-cf-poll, qos-data-cf-ack-poll, qos, qos-cf-poll and qos-cf-ack-poll.
+
 
 cat /etc/config/network
 cat /etc/config/wireless
@@ -101,4 +102,3 @@ key4		string						no			(none)				WEP密钥＃4
 ieee80211w	integer						no			0				用MFP（802.11w）支持（0 =禁用，1 =可选，2 =必需）。																	
 ieee80211w_max_timeout	integer				no			(hostapd default)		指定802.11w关联SA查询最大超时时间。																				
 ieee80211w_retry_timeout	integer				no			(hostapd default)		指定802.11w关联SA查询重试超时。	
-
