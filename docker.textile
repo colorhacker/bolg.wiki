@@ -12,7 +12,7 @@ kill容器 docker kill
 查看镜像 docker image ls[列出所有镜像]
 删除镜像 docker rmi -f[强制删除] --no-prune[不删除中间镜像]
 镜像另存为 docker save -o[保存的文件] [需要保存镜像对象]
-保存容器文件系统 docker export
+保存容器文件系统 docker export 	ex: docker export -o ubuntu_`date +%Y%m%d`.tar 964704cdeddf
 导入镜像 docker load -i[指定文件] -q[精简信息输出]
 系统信息 docker info
 系统版本 docker version
@@ -37,6 +37,8 @@ ubuntu 安装成功后
 		root
 	vi /etc/ssh/sshd_config   
 		PermitRootLogin yes
+	
+	ssh root@192.168.x.x -p 22
 	
 修改源 /etc/apt/sources.list
 	deb http://mirrors.aliyun.com/ubuntu/ bionic main restricted universe multiverse
