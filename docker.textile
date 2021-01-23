@@ -25,7 +25,7 @@ kill容器 docker kill
 
 	docker pull ubuntu
 	docker run -it -v "G:\:/work" -p "22:22" --name "ubuntu_openwrt" ubuntu bash 
-	docker run -it -v "E:\GitHub:/work" -p "22:22" --privileged=true --name "ubuntu" ubuntu bash #开启mount命令
+	docker run -it -v "F:\ubuntu:/work" -p "22:22" --privileged=true --name "ubuntu" ubuntu bash #开启mount命令
 	docker start xxxx
 	docker exec -it xxxx bash
 	ctrl+d 退出docker
@@ -39,6 +39,11 @@ ubuntu 安装成功后
 		PermitRootLogin yes
 	
 	ssh root@192.168.x.x -p 22
+
+提交源:
+	docker login --username=colorhacker
+	docker tag a229e864457f colorhacker/ubuntu_update:latest
+	docker push colorhacker/ubuntu_update
 	
 修改源 /etc/apt/sources.list
 	deb http://mirrors.aliyun.com/ubuntu/ bionic main restricted universe multiverse

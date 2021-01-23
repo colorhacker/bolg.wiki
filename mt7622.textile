@@ -108,6 +108,7 @@ MTK7622 UBOOT 编译
 		Partition Types  ---> Enable EFI GPT partition table
 		Environment  ---> Create default environment from file ---> Path to default environment file ["uEnv.txt"]
 	make -j8 CROSS_COMPILE=aarch64-linux-gnu-
+	根目录 u-boot-mtk.bin(单独分区启动) u-boot.bin(用于atf编译使用)
 	设备树查看 /sys/firmware/devicetree/base/sound
 	查看设备 /sys/devices/platform
 
