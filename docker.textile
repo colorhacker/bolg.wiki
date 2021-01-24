@@ -46,6 +46,7 @@ ubuntu 安装成功后
 	docker push colorhacker/ubuntu_update
 	
 修改源 /etc/apt/sources.list
+	查看本版号 lsb_release -a 替换以下的名称
 	deb http://mirrors.aliyun.com/ubuntu/ bionic main restricted universe multiverse
 	deb http://mirrors.aliyun.com/ubuntu/ bionic-security main restricted universe multiverse
 	deb http://mirrors.aliyun.com/ubuntu/ bionic-updates main restricted universe multiverse

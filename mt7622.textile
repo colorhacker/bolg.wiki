@@ -97,7 +97,7 @@ MTK7622 atf 编译
 
 MTK7622 UBOOT 编译
 	git clone https://github.com/u-boot/u-boot
-	apt-get install gcc-aarch64-linux-gnu gcc make bison libc6-dev flex libncurses-dev libssl-dev bc
+	apt-get install gcc-aarch64-linux-gnu gcc make bison flex bc libc6-dev libncurses-dev libssl-dev
 	export ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-
 	make mt7622_rfb_defconfig
 	make menuconfig :
