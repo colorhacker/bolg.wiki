@@ -1,3 +1,6 @@
+
+开启windows 支持文件大小写命令 fsutil.exe file setCaseSensitiveInfo F:\ enable [ro disable]
+
 拉取镜像 docker pull ubuntu
 
 查看容器 docker ps -a[显示所有容器]
@@ -24,7 +27,7 @@ kill容器 docker kill
 端口映射 -p "主机端口:容器端口"
 
 	docker pull ubuntu
-	docker run -it -v "G:\:/work" -p "22:22" --name "ubuntu_openwrt" ubuntu bash 
+	docker run -it -v "G:\:/work" -p "22:22" --name "ubuntu_web" ubuntu bash 
 	docker run -it -v "F:\ubuntu:/work" -p "22:22" --privileged=true --name "ubuntu" ubuntu bash #开启mount命令
 	docker start xxxx
 	docker exec -it xxxx bash
