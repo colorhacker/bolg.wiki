@@ -64,3 +64,17 @@ ubuntu 安装成功后
 WSL 安装
 	管理员模式下创建连接 使WSL安装目录至其它盘符
 	mklink /j C:\Users\50452\AppData\Local\Packages\CanonicalGroupLimited.Ubuntu18.04onWindows_79rhkp1fndgsc F:\wsl_ubuntu18.04LTS
+
+
+ubuntu node安装
+apt install -y nodejs npm
+npm install n -g // 报错执行 PATH="$PATH" 
+n stable  # 安装最新版本 
+npm install -g npm
+
+
+npm 包的发布
+npm adduser
+npm login
+npm publish
+npm unpublish xxx --force 删除包
