@@ -28,6 +28,7 @@ kill容器 docker kill
 
 	docker pull ubuntu
 	docker run -it -v "G:\:/work" -p "22:22" --name "ubuntu_web" ubuntu bash 
+	docker run -it -v "F:\tmp\:/work" -p "33:33" --name "ubuntu_arm" arm32v7/ubuntu:bionic bash
 	docker run -it -v "F:\ubuntu:/work" -p "22:22" --privileged=true --name "ubuntu" ubuntu bash #开启mount命令
 	docker start xxxx
 	docker exec -it xxxx bash
